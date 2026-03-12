@@ -1,0 +1,13 @@
+variable "name_prefix"              { type = string }
+variable "aws_region"               { type = string }
+variable "vpc_id"                   { type = string }
+variable "private_subnet_ids"       { type = list(string) }
+variable "kms_key_arn"              { type = string }
+variable "db_proxy_endpoint"        { type = string }
+variable "db_name"                  { type = string }
+variable "db_secret_arn"            { type = string }
+variable "cognito_user_pool_id"     { type = string }
+variable "cognito_user_pool_arn"    { type = string }
+variable "lambda_runtime"           { type = string }
+variable "lambda_memory_mb"         { type = number }
+variable "lambda_timeout_seconds"   { type = number }

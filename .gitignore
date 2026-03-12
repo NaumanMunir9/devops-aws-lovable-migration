@@ -1,0 +1,48 @@
+# Terraform
+.terraform/
+.terraform.lock.hcl
+terraform.tfstate
+terraform.tfstate.backup
+*.tfplan
+tfplan-*
+*.tfvars
+!terraform/environments/*.tfvars.example
+
+# Terraform sensitive overrides
+terraform/environments/*.tfvars
+
+# Lambda build artifacts
+lambda/*/node_modules/
+lambda/*/*.zip
+terraform/modules/compute/dist/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+
+# Migration dumps — sensitive, should only live in S3
+*.dump
+*.sql.gz
+
+# Logs
+*.log
+/tmp/

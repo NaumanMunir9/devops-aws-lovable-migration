@@ -1,0 +1,21 @@
+{
+  "name": "api-handler",
+  "version": "1.0.0",
+  "description": "API Lambda handler — replaces Supabase Edge Functions",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "pg": "^8.12.0",
+    "@aws-sdk/client-secrets-manager": "^3.600.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0"
+  },
+  "scripts": {
+    "build": "npm ci --omit=dev",
+    "test": "node -e \"require('./index'); console.log('syntax ok');\"",
+    "package": "npm run build && zip -r ../api-handler.zip . -x '*.zip' -x '.git/*'"
+  }
+}

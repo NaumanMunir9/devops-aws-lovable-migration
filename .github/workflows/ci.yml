@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  terraform-lint:
+    name: Terraform Format & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.7"
+
+      - name: terraform fmt
+        working-directory: terraform
+        run: terraform fmt -check -recursive
+
+      - name: terraform init (mock backend)
+        working-directory: terraform
+        run: |
+          terraform init \
+            -backend=false \
+            -input=false
+        env:
+          TF_VAR_aws_region:       "us-east-1"
+          TF_VAR_app_name:         "trade-copier"
+          TF_VAR_environment:      "staging"
+          TF_VAR_domain_name:      "example.com"
+          TF_VAR_route53_zone_id:  "PLACEHOLDER"
+          TF_VAR_supabase_db_url:  "postgres://user:pass@host/db"
+
+      - name: terraform validate
+        working-directory: terraform
+        run: terraform validate
+
+  lambda-build:
+    name: Lambda Build Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: lambda/api-handler/package-lock.json
+
+      - name: Install deps
+        working-directory: lambda/api-handler
+        run: npm ci
+
+      - name: Syntax check
+        working-directory: lambda/api-handler
+        run: node -e "require('./index'); console.log('syntax ok')"
+
+      - name: Verify auth-trigger
+        working-directory: lambda/auth-trigger
+        run: |
+          # auth-trigger shares the api-handler deps contract — quick node syntax check
+          node --check index.js
+
+  security-scan:
+    name: Checkov IaC Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Checkov
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: terraform
+          framework: terraform
+          soft_fail: true     # informational on PRs — harden to false for production gates
+          output_format: sarif
+          output_file_path: checkov-results.sarif
+
+      - name: Upload SARIF
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: checkov-results.sarif
